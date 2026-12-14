@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер расходов</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-box">
+            <h1>Трекер расходов</h1>
+            <p>Введите своё имя, чтобы продолжить</p>
+            <input type="text" id="usernameInput" placeholder="Ваше имя">
+            <button id="loginBtn">Войти</button>
+        </div>
+    </div>
+
+    <div id="app" class="app hidden">
+        <header class="header">
+            <div class="container header-inner">
+                <div class="logo">FINANCE<span>TRACK</span></div>
+                <nav>
+                    <a href="#" data-section="home" class="nav-link active">Главная</a>
+                    <a href="#" data-section="stats" class="nav-link">Статистика</a>
+                    <a href="#" data-section="about" class="nav-link">О проекте</a>
+                </nav>
+                <div class="header-right">
+                    <span id="currentUser"></span>
+                    <select id="themeSelect" class="theme-select">
+                        <option value="light">Светлая</option>
+                        <option value="dark">Тёмная</option>
+                        <option value="blue">Синий</option>
+                        <option value="green">Зелёный</option>
+                        <option value="purple">Фиолетовый</option>
+                        <option value="orange">Оранжевый</option>
+                    </select>
+                    <button id="logoutBtn" class="logout-btn">Выйти</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="container">
+                    <h1>Контролируй свои расходы</h1>
+                    <p>Простой и удобный трекер, который помогает понять, куда уходят деньги</p>
+                </div>
+            </div>
+
+            <div class="container main-content">
+                <div class="left">
+                    <div class="card">
+                        <h2>Добавить расход</h2>
+                        <div class="form">
+                            <input type="number" id="amount" placeholder="Сумма (₽)" min="1">
+                            <select id="category">
+                                <option value="Еда">🍔 Еда</option>
+                                <option value="Транспорт">🚌 Транспорт</option>
+                                <option value="Развлечения">🎮 Развлечения</option>
+                                <option value="Покупки">🛍️ Покупки</option>
+                                <option value="Жильё">🏠 Жильё</option>
+                                <option value="custom">✏️ Своя категория</option>
+                            </select>
+                            <input type="text" id="customCategory" placeholder="Напишите свою категорию" style="display: none;">
+                            <input type="date" id="date">
+                            <input type="text" id="comment" placeholder="Комментарий (необязательно)">
+                            <button id="addBtn">Добавить расход</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Последние расходы</h2>
+                        <div id="expensesList" class="expenses-list"></div>
+                    </div>
+                </div>
+
+                <div class="right">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalSpent">0 ₽</div>
+                            <div class="stat-label">Всего потрачено</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="monthSpent">0 ₽</div>
+                            <div class="stat-label">За этот месяц</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="expensesCount">0</div>
+                            <div class="stat-label">Количество трат</div>
+                        </div>
+                    </div>
+
+                    <div class="illustration card">
+                        <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800&h=500&fit=crop" alt="Финансы">
+                    </div>
+                </div>
+            </div>
+
+            <div class="container" style="padding-bottom: 60px;">
+                <div class="card info-block">
+                    <h2>Почему важно следить за финансами?</h2>
+                    <p>Контроль расходов помогает понять, куда реально уходят деньги, избежать ненужных трат и начать копить на важные цели.</p>
+                    
+                    <h3>Советы для грамотного распределения денег:</h3>
+                    <ul class="tips-list">
+                        <li><strong>Правило 50/30/20</strong> — 50% на необходимые расходы, 30% на желания, 20% на накопления.</li>
+                        <li>Записывай даже маленькие траты — они часто складываются в большие суммы.</li>
+                        <li>Ставь финансовые цели (например, накопить на телефон или поездку).</li>
+                        <li>Раз в неделю просматривай статистику и ищи, где можно сэкономить.</li>
+                        <li>Не трать больше, чем зарабатываешь.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="stats" class="section">
+            <div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+                <h1 class="section-title">Статистика</h1>
+
+                <div class="period-filters">
+                    <button class="period-btn active" data-period="today">Сегодня</button>
+                    <button class="period-btn" data-period="week">Неделя</button>
+                    <button class="period-btn" data-period="month">Месяц</button>
+                    <button class="period-btn" data-period="year">Год</button>
+                    <button class="period-btn" data-period="all">Всё время</button>
+                </div>
+
+                <div class="period-label" id="periodLabel">Сегодня</div>
+                
+                <div class="stats-layout">
+                    <div class="card">
+                        <h2>Распределение расходов</h2>
+                        <div class="chart-container">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>По категориям</h2>
+                        <div id="categoryStats" class="category-stats"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section">
+            <div class="about-hero">
+                <div class="about-content">
+                    <h1>О проекте</h1>
+                    <p class="about-desc">
+                        Данный проект создан в рамках учебного задания.<br>
+                        Цель — научиться создавать полезные веб-приложения<br>
+                        и контролировать личные финансы.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
