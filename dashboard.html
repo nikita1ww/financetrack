@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINANCETRACK — Finance Analytics</title>
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="hero-beam"></div>
+        <div class="login-box">
+            <div class="brand-pill"><span class="brand-dot"></span> FINANCETRACK</div>
+            <h1 data-i18n="login_title">Откройте силу финансовой аналитики</h1>
+            <p data-i18n="login_sub">Введите ваше имя, чтобы открыть персональный дашборд</p>
+            <input type="text" id="usernameInput" data-i18n-placeholder="login_placeholder" placeholder="Ваше имя" autocomplete="off">
+            <button id="loginBtn" class="btn-fire" data-i18n="login_btn">Начать работу →</button>
+        </div>
+    </div>
+
+    <!-- Модалка тарифов -->
+    <div id="planModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <button id="closePlanModal" class="modal-close">✕</button>
+            <div class="section-header-center" style="margin-bottom:20px;">
+                <span class="eyebrow-badge">Тарифные планы</span>
+                <h2>Выберите уровень контроля</h2>
+                <p>Начните бесплатно или откройте функции по промокоду</p>
+            </div>
+            <div class="plans-grid">
+                <div class="plan-card" data-plan-card="free">
+                    <div class="plan-name">FREE</div>
+                    <div class="plan-price"><span class="plan-price-val" data-rub="0">0</span> <span class="curr-sym">₽</span> <small>/ навсегда</small></div>
+                    <ul class="plan-features">
+                        <li>✓ Учёт доходов и расходов</li>
+                        <li>✓ Копилка и графики</li>
+                        <li>✓ 1 финансовая цель</li>
+                    </ul>
+                    <button class="btn-ghost select-plan-btn" data-plan="free">Выбрать</button>
+                </div>
+                <div class="plan-card plan-comfort" data-plan-card="comfort">
+                    <div class="plan-tag">POPULAR</div>
+                    <div class="plan-name">COMFORT</div>
+                    <div class="plan-price"><span class="plan-price-val" data-rub="499">499</span> <span class="curr-sym">₽</span> <small>/ мес</small></div>
+                    <ul class="plan-features">
+                        <li>✓ Всё из Free</li>
+                        <li>⚡ Экспорт в Excel (CSV)</li>
+                        <li>⚡ Бейдж COMFORT</li>
+                    </ul>
+                    <button class="btn-fire select-plan-btn" data-plan="comfort">Активировать</button>
+                </div>
+                <div class="plan-card plan-vip" data-plan-card="vip">
+                    <div class="plan-tag tag-gold">EXCLUSIVE</div>
+                    <div class="plan-name">👑 VIP</div>
+                    <div class="plan-price"><span class="plan-price-val" data-rub="1000">1000</span> <span class="curr-sym">₽</span> <small>/ мес</small></div>
+                    <ul class="plan-features">
+                        <li>✓ Всё из Comfort</li>
+                        <li>👑 Приоритетная поддержка</li>
+                        <li>👑 Золотой бейдж VIP</li>
+                    </ul>
+                    <button class="btn-fire select-plan-btn" data-plan="vip">Активировать</button>
+                </div>
+            </div>
+            <div class="promo-box">
+                <div class="promo-label">Промокод: <b>comfort</b> или <b>admin</b> (VIP)</div>
+                <div class="promo-row">
+                    <input type="text" id="promoInput" placeholder="Введите промокод">
+                    <button id="applyPromoBtn" class="btn-fire btn-sm">Применить</button>
+                </div>
+                <div id="promoMessage" class="promo-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="app hidden">
+        <header class="header">
+            <div class="container header-inner">
+                <div class="logo"><span class="logo-icon">⚡</span> FINANCE<span>TRACK</span></div>
+                <nav class="nav-pill">
+                    <a href="#" data-section="home" class="nav-link active" data-i18n="nav_home">Главная</a>
+                    <a href="#" data-section="stats" class="nav-link" data-i18n="nav_stats">Статистика</a>
+                    <a href="#" data-section="about" class="nav-link" data-i18n="nav_about">О проекте</a>
+                </nav>
+                <div class="header-right">
+                    <select id="currencySelect" class="pill-select" title="Currency">
+                        <option value="₽">₽ RUB</option>
+                        <option value="$">$ USD</option>
+                        <option value="€">€ EUR</option>
+                    </select>
+                    <select id="langSelect" class="pill-select" title="Language">
+                        <option value="ru">🇷🇺 RU</option>
+                        <option value="en">🇺🇸 EN</option>
+                        <option value="es">🇪🇸 ES</option>
+                        <option value="de">🇩🇪 DE</option>
+                    </select>
+                    <select id="themeSelect" class="pill-select" title="Theme">
+                        <option value="fire">🔥 Fire Dark</option>
+                        <option value="obsidian">🌑 Obsidian</option>
+                        <option value="emerald">🌿 Emerald</option>
+                        <option value="purple">💜 Purple</option>
+                        <option value="sunset">🌅 Sunset</option>
+                        <option value="light">☀️ Light</option>
+                    </select>
+                    <button id="planBadgeBtn" class="plan-badge-btn" title="Сменить тариф">FREE</button>
+                    <button id="exportCsvBtn" class="btn-ghost btn-sm btn-comfort-only hidden" title="Экспорт CSV">📥 CSV</button>
+                    <span id="currentUser" class="user-badge"></span>
+                    <button id="logoutBtn" class="logout-btn" data-i18n="logout_btn">Выйти</button>
+                </div>
+            </div>
+        </header>        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-glow-beam"></div>
+                <div class="container hero-grid">
+                    <div class="hero-left">
+                        <div class="eyebrow-badge" data-i18n="hero_badge">Умный учёт финансов</div>
+                        <h1 data-i18n="hero_title">Раскройте силу финансовой аналитики</h1>
+                        <p data-i18n="hero_sub">Фиксируйте доходы и расходы, копите на цели и управляйте личным бюджетом.</p>
+                        <div class="hero-actions">
+                            <a href="#workspace" class="btn-fire" data-i18n="hero_cta">Добавить операцию</a>
+                            <button class="btn-ghost" onclick="switchSection('stats')" data-i18n="hero_stats_btn">Открыть аналитику</button>
+                        </div>
+                    </div>
+                    <div class="hero-dashboard-mockup">
+                        <div class="mockup-topbar">
+                            <div class="dots"><span></span><span></span><span></span></div>
+                            <span class="mockup-title">FINANCETRACK LIVE</span>
+                        </div>
+                        <div class="mockup-cards">
+                            <div class="m-card m-card-fire">
+                                <span data-i18n="stat_balance">Текущий баланс</span>
+                                <strong id="heroBalanceMirror">0 ₽</strong>
+                            </div>
+                            <div class="m-card">
+                                <span data-i18n="stat_total">Всего потрачено</span>
+                                <strong id="heroTotalMirror">0 ₽</strong>
+                            </div>
+                        </div>
+                        <div class="mockup-bars">
+                            <div class="m-bar" style="height:45%"></div>
+                            <div class="m-bar" style="height:68%"></div>
+                            <div class="m-bar active" style="height:95%"></div>
+                            <div class="m-bar" style="height:55%"></div>
+                            <div class="m-bar" style="height:75%"></div>
+                            <div class="m-bar" style="height:40%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="workspace" class="container">
+                <div class="kpi-grid kpi-grid-4">
+                    <div class="kpi-card kpi-featured">
+                        <div class="kpi-top"><span data-i18n="stat_balance">Текущий баланс</span><span class="kpi-tag">BALANCE</span></div>
+                        <div class="kpi-value" id="balanceAmount">0 ₽</div>
+                        <div class="kpi-foot" data-i18n="stat_balance_sub">Доходы минус все расходы</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span data-i18n="stat_total">Всего потрачено</span><span class="kpi-tag">EXPENSE</span></div>
+                        <div class="kpi-value" id="totalSpent">0 ₽</div>
+                        <div class="kpi-foot" data-i18n="stat_total_sub">Сумма всех расходов</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span data-i18n="stat_income">Всего доходов</span><span class="kpi-tag tag-green">INCOME</span></div>
+                        <div class="kpi-value text-green" id="totalIncome">0 ₽</div>
+                        <div class="kpi-foot" data-i18n="stat_income_sub">Сумма всех поступлений</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span data-i18n="stat_month">Траты за месяц</span><span class="kpi-tag">MONTH</span></div>
+                        <div class="kpi-value" id="monthSpent">0 ₽</div>
+                        <div class="kpi-foot" data-i18n="stat_month_sub">Расходы за текущий месяц</div>
+                    </div>
+                </div>
+
+                <div class="main-content main-content-3">
+                    <div class="card">
+                        <div class="card-head"><h2 data-i18n="form_title">Новая операция</h2><span class="accent-dot"></span></div>
+                        <div class="type-switcher">
+                            <button type="button" class="type-btn active" data-type="expense" data-i18n="type_expense">➖ Расход</button>
+                            <button type="button" class="type-btn" data-type="income" data-i18n="type_income">➕ Доход</button>
+                        </div>
+                        <div class="form">
+                            <div class="input-group">
+                                <label for="amount" data-i18n="label_amount">Сумма</label>
+                                <input type="number" id="amount" placeholder="1500" min="1">
+                            </div>
+                            <div class="input-group">
+                                <label for="category" data-i18n="label_category">Категория</label>
+                                <select id="category"></select>
+                            </div>
+                            <input type="text" id="customCategory" data-i18n-placeholder="custom_cat_placeholder" placeholder="Введите название категории" style="display:none;">
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label for="date" data-i18n="label_date">Дата</label>
+                                    <input type="date" id="date">
+                                </div>
+                                <div class="input-group">
+                                    <label for="comment" data-i18n="label_comment">Комментарий</label>
+                                    <input type="text" id="comment" data-i18n-placeholder="comment_placeholder" placeholder="Необязательно">
+                                </div>
+                            </div>
+                            <button id="addBtn" class="btn-fire" data-i18n="btn_add">Добавить операцию</button>
+                        </div>
+                    </div>                    <div class="card goal-card">
+                        <div class="card-head">
+                            <h2 data-i18n="goal_title">🎯 Финансовая цель</h2>
+                            <button id="editGoalBtn" class="pill-mini" data-i18n="goal_edit">Настроить</button>
+                        </div>
+                        <div id="goalSetup" class="goal-setup hidden">
+                            <div class="input-group">
+                                <label data-i18n="goal_name_label">Название цели</label>
+                                <input type="text" id="goalNameInput" placeholder="Новый ноутбук">
+                            </div>
+                            <div class="input-group">
+                                <label data-i18n="goal_target_label">Нужная сумма</label>
+                                <input type="number" id="goalTargetInput" placeholder="100000" min="1">
+                            </div>
+                            <button id="saveGoalBtn" class="btn-fire" data-i18n="goal_save">Сохранить цель</button>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="goal-title-row">
+                                <strong id="goalTitleText">Новый ноутбук</strong>
+                                <span id="goalPercentText">0%</span>
+                            </div>
+                            <div class="goal-bar"><div id="goalFill" class="goal-fill" style="width:0%"></div></div>
+                            <div class="goal-amounts">
+                                <span id="goalSavedText">0 ₽</span>
+                                <span id="goalTargetText">100 000 ₽</span>
+                            </div>
+                            <div class="goal-deposit">
+                                <input type="number" id="goalDepositInput" placeholder="1000" min="1">
+                                <button id="depositGoalBtn" class="btn-ghost" data-i18n="goal_deposit">+ В копилку</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card history-card">
+                        <div class="card-head">
+                            <h2 data-i18n="history_title">История операций</h2>
+                            <span class="pill-mini" id="opsBadge">0</span>
+                        </div>
+                        <div class="history-filters">
+                            <input type="text" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Поиск...">
+                            <select id="filterCategorySelect"><option value="all" data-i18n="filter_all">Все категории</option></select>
+                        </div>
+                        <div id="expensesList" class="expenses-list"></div>
+                    </div>
+                </div>
+
+                <div class="section-header-center">
+                    <span class="eyebrow-badge" data-i18n="bento_badge">Финансовая система</span>
+                    <h2 data-i18n="bento_title">Управляйте финансами без лишних усилий</h2>
+                    <p data-i18n="bento_sub">Базовые принципы распределения бюджета.</p>
+                </div>
+                <div class="bento-grid">
+                    <div class="bento-card bento-card-glow">
+                        <div class="bento-visual visual-bars"><span></span><span></span><span class="hot"></span><span></span><span></span></div>
+                        <h3 data-i18n="tip1_title">Правило 50 / 30 / 20</h3>
+                        <p data-i18n="tip1_desc">50% на нужды, 30% на желания, 20% в накопления.</p>
+                    </div>
+                    <div class="bento-card">
+                        <div class="bento-visual visual-pulse"><div class="pulse-ring"></div><span class="pulse-val">20%</span></div>
+                        <h3 data-i18n="tip2_title">Контроль мелких трат</h3>
+                        <p data-i18n="tip2_desc">Мелкие траты складываются в крупные суммы.</p>
+                    </div>
+                    <div class="bento-card">
+                        <div class="bento-visual"><div class="gauge-arc"></div></div>
+                        <h3 data-i18n="tip3_title">Еженедельный аудит</h3>
+                        <p data-i18n="tip3_desc">Проверяйте статистику раз в неделю.</p>
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <div class="section-header-center">
+                        <h2 data-i18n="faq_title">Часто задаваемые вопросы</h2>
+                        <p data-i18n="faq_sub">Ответы на популярные вопросы</p>
+                    </div>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <button class="faq-question"><span data-i18n="faq1_q">Где хранятся данные?</span><span class="faq-icon">+</span></button>
+                            <div class="faq-answer" data-i18n="faq1_a">Локально в браузере (LocalStorage).</div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-question"><span data-i18n="faq2_q">Можно ли учитывать доходы?</span><span class="faq-icon">+</span></button>
+                            <div class="faq-answer" data-i18n="faq2_a">Да, переключите режим на «Доход».</div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-question"><span data-i18n="faq3_q">Как работает статистика?</span><span class="faq-icon">+</span></button>
+                            <div class="faq-answer" data-i18n="faq3_a">Фильтры: сегодня, неделя, месяц, год, всё время.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>        <section id="stats" class="section">
+            <div class="container stats-wrapper">
+                <div class="stats-top-bar">
+                    <div>
+                        <span class="eyebrow-badge" data-i18n="stats_badge">Аналитика</span>
+                        <h1 class="section-title" data-i18n="stats_title">Распределение расходов</h1>
+                        <p class="period-label" id="periodLabel">Сегодня</p>
+                    </div>
+                    <div class="period-filters">
+                        <button class="period-btn active" data-period="today" data-i18n="period_today">Сегодня</button>
+                        <button class="period-btn" data-period="week" data-i18n="period_week">Неделя</button>
+                        <button class="period-btn" data-period="month" data-i18n="period_month">Месяц</button>
+                        <button class="period-btn" data-period="year" data-i18n="period_year">Год</button>
+                        <button class="period-btn" data-period="all" data-i18n="period_all">Всё время</button>
+                    </div>
+                </div>
+                <div class="stats-layout">
+                    <div class="card">
+                        <div class="card-head"><h2 data-i18n="chart_title">Диаграмма трат</h2><span class="accent-dot"></span></div>
+                        <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><h2 data-i18n="daily_chart_title">Динамика по дням</h2><span class="pill-mini">TREND</span></div>
+                        <div class="line-chart-container"><canvas id="dailyChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:24px;">
+                    <div class="card-head"><h2 data-i18n="cat_stats_title">По категориям</h2><span class="pill-mini">TOP</span></div>
+                    <div id="categoryStats" class="category-stats"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section">
+            <div class="container about-wrapper">
+                <div class="about-card">
+                    <span class="eyebrow-badge" data-i18n="about_badge">О проекте</span>
+                    <h1>FINANCE<span>TRACK</span></h1>
+                    <p class="about-desc" data-i18n="about_desc">Учебный проект для контроля личных финансов и накопления на цели.</p>
+                    <div class="tech-stack">
+                        <span>HTML5</span><span>CSS3</span><span>JavaScript ES6+</span><span>Chart.js</span><span>i18n + Currency</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-top">
+                    <div class="footer-brand">
+                        <div class="logo"><span class="logo-icon">⚡</span> FINANCE<span>TRACK</span></div>
+                        <p data-i18n="footer_desc">Персональная финансовая аналитика.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" onclick="switchSection('home');return false;" data-i18n="nav_home">Главная</a>
+                        <a href="#" onclick="switchSection('stats');return false;" data-i18n="nav_stats">Статистика</a>
+                        <a href="#" onclick="switchSection('about');return false;" data-i18n="nav_about">О проекте</a>
+                    </div>
+                </div>
+                <div class="footer-giant-word">FINANCETRACK</div>
+            </div>
+        </footer>
+    </div>
+    <script src="tracker.js"></script>
+</body>
+</html>
